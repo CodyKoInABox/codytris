@@ -1,0 +1,153 @@
+import { describe, expect, it } from 'vitest';
+import {
+  clearCompletedLines,
+  collides,
+  createEmptyBoard,
+  createGame,
+  hardDrop,
+  holdPiece,
+  lockActive,
+  movePiece,
+  rotatePiece,
+  scoreForLines,
+  spawnPiece,
+} from './engine';
+import { shuffledBag } from './randomizer';
+import { getPieceCells, PIECE_TYPES } from './tetrominoes';
+
+describe('collision and movement', () => {
+  it('detects walls, floor, and occupied cells', () => {
+    const board = createEmptyBoard();
+    board[5][4] = 'Z';
+
+    expect(collides(board, { type: 'O', rotation: 0, x: -2, y: 2 })).toBe(true);
+    expect(collides(board, { type: 'O', rotation: 0, x: 8, y: 2 })).toBe(true);
+    expect(collides(board, { type: 'O', rotation: 0, x: 3, y: 4 })).toBe(true);
+    expect(collides(board, { type: 'I', rotation: 0, x: 3, y: 18 })).toBe(false);
+    expect(collides(board, { type: 'I', rotation: 0, x: 3, y: 19 })).toBe(true);
+  });
+
+  it('spawns every piece centered with a valid orientation', () => {
+    for (const type of PIECE_TYPES) {
+      const piece = spawnPiece(type);
+      expect(piece).toMatchObject({ type, rotation: 0, x: 3, y: 0 });
+      expect(getPieceCells(piece)).toHaveLength(4);
+      expect(collides(createEmptyBoard(), piece)).toBe(false);
+    }
+  });
+
+  it('does not move beyond the left or right boundary', () => {
+    let state = createGame(11);
+    state = { ...state, active: spawnPiece('O') };
+    for (let index = 0; index < 20; index += 1) state = movePiece(state, -1);
+    expect(Math.min(...getPieceCells(state.active!).map(({ x }) => x))).toBe(0);
+
+    for (let index = 0; index < 20; index += 1) state = movePiece(state, 1);
+    expect(Math.max(...getPieceCells(state.active!).map(({ x }) => x))).toBe(9);
+  });
+
+  it('uses a wall kick when rotation would otherwise cross a boundary', () => {
+    const state = {
+      ...createGame(12),
+      active: { type: 'T' as const, rotation: 1 as const, x: -1, y: 4 },
+    };
+    const rotated = rotatePiece(state, 1);
+
+    expect(rotated.active?.rotation).toBe(2);
+    expect(rotated.active?.x).toBe(0);
+    expect(collides(rotated.board, rotated.active!)).toBe(false);
+  });
+});
+
+describe('line clearing and scoring', () => {
+  it('removes complete rows and preserves incomplete rows', () => {
+    const board = createEmptyBoard();
+    board[18] = Array(10).fill('I');
+    board[19][0] = 'T';
+    const result = clearCompletedLines(board);
+
+    expect(result.rows).toEqual([18]);
+    expect(result.board).toHaveLength(20);
+    expect(result.board[19][0]).toBe('T');
+    expect(result.board[0].every((cell) => cell === null)).toBe(true);
+  });
+
+  it('awards classic line points at the current level', () => {
+    expect(scoreForLines(1, 1)).toBe(100);
+    expect(scoreForLines(2, 3)).toBe(900);
+    expect(scoreForLines(3, 2)).toBe(1000);
+    expect(scoreForLines(4, 5)).toBe(4000);
+  });
+
+  it('clears a locked line and advances the level every ten lines', () => {
+    const board = createEmptyBoard();
+    board[19] = Array.from({ length: 10 }, (_, index) => index >= 3 && index <= 6 ? null : 'J');
+    const state = {
+      ...createGame(20),
+      board,
+      lines: 9,
+      level: 1,
+      active: { type: 'I' as const, rotation: 0 as const, x: 3, y: 18 },
+    };
+    const locked = lockActive(state);
+
+    expect(locked.lines).toBe(10);
+    expect(locked.level).toBe(2);
+    expect(locked.score).toBe(100);
+    expect(locked.lastEvent?.clearedRows).toEqual([19]);
+    expect(locked.lastEvent?.levelUp).toBe(true);
+  });
+});
+
+describe('piece lifecycle', () => {
+  it('produces all seven unique pieces per deterministic bag', () => {
+    const first = shuffledBag(12345);
+    const repeated = shuffledBag(12345);
+
+    expect(new Set(first.bag)).toEqual(new Set(PIECE_TYPES));
+    expect(first.bag).toHaveLength(7);
+    expect(first).toEqual(repeated);
+  });
+
+  it('holds once per lock and swaps without consuming the queue', () => {
+    const state = createGame(30);
+    const originalType = state.active!.type;
+    const firstQueued = state.queue[0];
+    const held = holdPiece(state);
+
+    expect(held.held).toBe(originalType);
+    expect(held.active?.type).toBe(firstQueued);
+    expect(held.canHold).toBe(false);
+    expect(holdPiece(held)).toBe(held);
+
+    const afterLock = hardDrop(held);
+    const queueBeforeSwap = [...afterLock.queue];
+    const swapped = holdPiece(afterLock);
+    expect(swapped.active?.type).toBe(originalType);
+    expect(swapped.queue).toEqual(queueBeforeSwap);
+  });
+
+  it('hard drops to the floor, awards distance points, and locks immediately', () => {
+    const state = { ...createGame(40), active: spawnPiece('O') };
+    const dropped = hardDrop(state);
+    const lockedCells = dropped.board.flat().filter(Boolean);
+
+    expect(lockedCells).toHaveLength(4);
+    expect(dropped.score).toBe(36);
+    expect(dropped.active?.type).not.toBeNull();
+    expect(dropped.lastEvent?.kind).toBe('hardDrop');
+    expect(dropped.lastEvent?.dropDistance).toBe(18);
+  });
+
+  it('enters game over when a piece locks above the visible board', () => {
+    const state = {
+      ...createGame(50),
+      active: { type: 'T' as const, rotation: 0 as const, x: 3, y: -1 },
+    };
+    const ended = lockActive(state);
+
+    expect(ended.status).toBe('gameOver');
+    expect(ended.active).toBeNull();
+    expect(ended.lastEvent?.kind).toBe('gameOver');
+  });
+});
