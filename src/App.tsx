@@ -5,6 +5,7 @@ import { GameOverlay } from './components/GameOverlay';
 import { ModePicker } from './components/ModePicker';
 import { PiecePreview } from './components/PiecePreview';
 import { SettingsDialog } from './components/SettingsDialog';
+import { StatsDialog } from './components/StatsDialog';
 import { TouchControls } from './components/TouchControls';
 import { getGameMode } from './game/modes';
 import type { GameModeId } from './game/types';
@@ -40,15 +41,17 @@ function App() {
   const [restartOpen, setRestartOpen] = useState(false);
   const [restartMode, setRestartMode] = useState<GameModeId>('regular');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [statsOpen, setStatsOpen] = useState(false);
   const pausedForRestart = useRef(false);
   const pausedForSettings = useRef(false);
+  const pausedForStats = useRef(false);
   const cancelRestartButton = useRef<HTMLButtonElement>(null);
   const requestRestart = useCallback(() => setRestartOpen(true), []);
   const { settings, settingsControls } = useSettings();
-  const { game, highScore, controls } = useGame(
+  const { game, highScore, statsRevision, controls } = useGame(
     requestRestart,
     settings.keyBindings,
-    !restartOpen && !settingsOpen,
+    !restartOpen && !settingsOpen && !statsOpen,
   );
   const mode = getGameMode(game.mode);
 
@@ -89,6 +92,12 @@ function App() {
     pausedForSettings.current = false;
   }, [controls, game.status]);
 
+  const closeStats = useCallback(() => {
+    setStatsOpen(false);
+    if (pausedForStats.current && game.status === 'paused') controls.togglePause();
+    pausedForStats.current = false;
+  }, [controls, game.status]);
+
   useEffect(() => {
     if (!restartOpen) return;
     setRestartMode(game.mode);
@@ -114,6 +123,12 @@ function App() {
     controls.togglePause();
   }, [controls, game.status, settingsOpen]);
 
+  useEffect(() => {
+    if (!statsOpen || game.status !== 'playing') return;
+    pausedForStats.current = true;
+    controls.togglePause();
+  }, [controls, game.status, statsOpen]);
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -129,6 +144,9 @@ function App() {
           {game.status === 'playing' ? `${mode.name} mode` : game.status === 'gameOver' ? 'Game over' : game.status}
         </div>
         <div className="topbar-actions">
+          <button type="button" className="icon-action" onClick={() => setStatsOpen(true)} aria-label="Open locally saved statistics" title="Local stats — saved on this device">
+            <span className="stats-icon" aria-hidden="true"><i /><i /><i /></span>
+          </button>
           <button type="button" className="icon-action" onClick={() => setSettingsOpen(true)} aria-label="Open settings">
             <span aria-hidden="true">⚙</span>
           </button>
@@ -256,6 +274,7 @@ function App() {
       )}
 
       {settingsOpen && <SettingsDialog settings={settings} controls={settingsControls} onClose={closeSettings} />}
+      {statsOpen && <StatsDialog revision={statsRevision} onClose={closeStats} />}
     </div>
   );
 }

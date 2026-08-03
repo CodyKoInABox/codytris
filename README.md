@@ -13,7 +13,7 @@ The application is fully static, has no backend, and is prepared for deployment 
 - Ten selectable modes with separate personal bests
 - A short lock delay for precise floor movement
 - Pause/resume, guarded restart, game-over handling, and automatic focus-loss pause
-- Persistent local high score
+- Persistent per-mode high scores and local lifetime statistics
 - Keyboard controls plus visible touch controls and board gestures
 - Persistent settings with conflict-safe keyboard remapping
 - Optional ghost piece, motion effects, and mobile touch vibration
@@ -110,6 +110,12 @@ Restarting an active game always requires confirmation. The game also pauses aut
 | Zero-G | Disables automatic gravity so every descent is player-controlled. |
 
 Choose a mode before starting, after game over, or from the restart confirmation. Each mode keeps its own local personal best; an existing pre-mode high score is retained as the Regular record.
+
+## Local statistics
+
+Open the statistics button in the top bar to see lifetime runs, score, lines, four-line clears, and per-mode records. These statistics are stored only in the current browser using `localStorage`; Codytris does not upload or share them. Clearing the site's browser data also clears the saved statistics.
+
+Runs are counted when they start. Progress is saved in small batches while playing and flushed when a run ends, restarts, or the page closes, avoiding storage work in the animation loop.
 
 ## Architecture
 

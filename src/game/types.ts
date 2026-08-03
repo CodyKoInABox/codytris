@@ -42,6 +42,7 @@ export interface GameState {
   canHold: boolean;
   score: number;
   lines: number;
+  quads: number;
   level: number;
   lineTarget: LineTarget;
   status: GameStatus;

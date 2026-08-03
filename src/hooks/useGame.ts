@@ -13,11 +13,20 @@ import {
   stepDown,
   togglePause,
 } from '../game/engine';
-import { readHighScore, writeHighScore } from '../game/storage';
+import { addGameProgress, readHighScore, recordGameStart, writeHighScore } from '../game/storage';
 import type { GameModeId, GameState } from '../game/types';
 import { bindingFromKeyboardEvent, type GameAction, type KeyBindings } from '../settings/settings';
 
 const LOCK_DELAY_MS = 480;
+const STATS_SAVE_DELAY_MS = 750;
+
+interface SessionProgress {
+  active: boolean;
+  mode: GameModeId;
+  score: number;
+  lines: number;
+  quads: number;
+}
 
 export interface GameControls {
   moveLeft: () => void;
@@ -34,15 +43,25 @@ export interface GameControls {
 export function useGame(onRestartRequest: () => void, keyBindings: KeyBindings, keyboardEnabled = true): {
   game: GameState;
   highScore: number;
+  statsRevision: number;
   controls: GameControls;
 } {
   const [game, setGame] = useState<GameState>(() => createGame(Date.now(), 'idle'));
   const [highScore, setHighScore] = useState(() => readHighScore('regular'));
+  const [statsRevision, setStatsRevision] = useState(0);
   const gameRef = useRef(game);
   const restartRequestRef = useRef(onRestartRequest);
   const gravityElapsed = useRef(0);
   const lockElapsed = useRef(0);
   const lastFrame = useRef<number | null>(null);
+  const statsSaveTimer = useRef<number | null>(null);
+  const sessionProgress = useRef<SessionProgress>({
+    active: false,
+    mode: 'regular',
+    score: 0,
+    lines: 0,
+    quads: 0,
+  });
 
   useEffect(() => {
     restartRequestRef.current = onRestartRequest;
@@ -60,16 +79,46 @@ export function useGame(onRestartRequest: () => void, keyBindings: KeyBindings, 
     lockElapsed.current = 0;
   }, []);
 
+  const clearStatsSaveTimer = useCallback(() => {
+    if (statsSaveTimer.current !== null) window.clearTimeout(statsSaveTimer.current);
+    statsSaveTimer.current = null;
+  }, []);
+
+  const flushStats = useCallback((current: GameState) => {
+    const session = sessionProgress.current;
+    if (!session.active || session.mode !== current.mode) return;
+    const score = Math.max(0, current.score - session.score);
+    const lines = Math.max(0, current.lines - session.lines);
+    const quads = Math.max(0, current.quads - session.quads);
+    if (score > 0 || lines > 0 || quads > 0) {
+      addGameProgress(current.mode, { score, lines, quads, bestLines: current.lines });
+      setStatsRevision((revision) => revision + 1);
+    }
+    sessionProgress.current = {
+      active: session.active,
+      mode: current.mode,
+      score: current.score,
+      lines: current.lines,
+      quads: current.quads,
+    };
+  }, []);
+
   const applyMovement = useCallback((action: (state: GameState) => GameState) => {
     const next = action(gameRef.current);
     if (commit(next)) lockElapsed.current = 0;
   }, [commit]);
 
   const startNewGame = useCallback((mode: GameModeId = gameRef.current.mode) => {
+    clearStatsSaveTimer();
+    flushStats(gameRef.current);
+    sessionProgress.current.active = false;
+    recordGameStart(mode);
+    sessionProgress.current = { active: true, mode, score: 0, lines: 0, quads: 0 };
+    setStatsRevision((revision) => revision + 1);
     resetTimers();
     setHighScore(readHighScore(mode));
     commit(createGame(Date.now(), 'playing', mode));
-  }, [commit, resetTimers]);
+  }, [clearStatsSaveTimer, commit, flushStats, resetTimers]);
 
   const moveLeft = useCallback(() => applyMovement((state) => movePiece(state, -1)), [applyMovement]);
   const moveRight = useCallback(() => applyMovement((state) => movePiece(state, 1)), [applyMovement]);
@@ -107,6 +156,27 @@ export function useGame(onRestartRequest: () => void, keyBindings: KeyBindings, 
       writeHighScore(game.score, game.mode);
     }
   }, [game.mode, game.score, highScore]);
+
+  useEffect(() => {
+    if (!sessionProgress.current.active || sessionProgress.current.mode !== game.mode) return;
+    clearStatsSaveTimer();
+    if (game.status === 'gameOver') {
+      flushStats(gameRef.current);
+      sessionProgress.current.active = false;
+      return;
+    }
+    statsSaveTimer.current = window.setTimeout(() => flushStats(gameRef.current), STATS_SAVE_DELAY_MS);
+    return clearStatsSaveTimer;
+  }, [clearStatsSaveTimer, flushStats, game.lines, game.mode, game.quads, game.score, game.status]);
+
+  useEffect(() => {
+    const saveBeforeLeaving = () => {
+      clearStatsSaveTimer();
+      flushStats(gameRef.current);
+    };
+    window.addEventListener('pagehide', saveBeforeLeaving);
+    return () => window.removeEventListener('pagehide', saveBeforeLeaving);
+  }, [clearStatsSaveTimer, flushStats]);
 
   useEffect(() => {
     let frameId = 0;
@@ -197,5 +267,5 @@ export function useGame(onRestartRequest: () => void, keyBindings: KeyBindings, 
     };
   }, [commit, resetTimers]);
 
-  return { game, highScore, controls };
+  return { game, highScore, statsRevision, controls };
 }

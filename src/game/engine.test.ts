@@ -99,6 +99,23 @@ describe('line clearing and scoring', () => {
     expect(locked.lastEvent?.clearedRows).toEqual([19]);
     expect(locked.lastEvent?.levelUp).toBe(true);
   });
+
+  it('tracks four-line clears for local statistics', () => {
+    const board = createEmptyBoard();
+    for (let row = 16; row < 20; row += 1) {
+      board[row] = Array.from({ length: 10 }, (_, column) => column === 5 ? null : 'T');
+    }
+    const state = {
+      ...createGame(21),
+      board,
+      active: { type: 'I' as const, rotation: 1 as const, x: 3, y: 16 },
+    };
+    const locked = lockActive(state);
+
+    expect(locked.lines).toBe(4);
+    expect(locked.quads).toBe(1);
+    expect(locked.lastEvent?.clearedRows).toEqual([16, 17, 18, 19]);
+  });
 });
 
 describe('piece lifecycle', () => {
