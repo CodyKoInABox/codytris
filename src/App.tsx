@@ -2,9 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SITE_CONFIG } from '../site.config';
 import { GameBoard } from './components/GameBoard';
 import { GameOverlay } from './components/GameOverlay';
+import { ModePicker } from './components/ModePicker';
 import { PiecePreview } from './components/PiecePreview';
 import { SettingsDialog } from './components/SettingsDialog';
 import { TouchControls } from './components/TouchControls';
+import { getGameMode } from './game/modes';
+import type { GameModeId } from './game/types';
 import { useGame } from './hooks/useGame';
 import { useSettings } from './hooks/useSettings';
 import { formatBinding, KEY_BINDING_DEFINITIONS } from './settings/settings';
@@ -23,6 +26,7 @@ function gameMessage(status: string, eventKind?: string, cleared = 0): string {
 
 function App() {
   const [restartOpen, setRestartOpen] = useState(false);
+  const [restartMode, setRestartMode] = useState<GameModeId>('regular');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const pausedForRestart = useRef(false);
   const pausedForSettings = useRef(false);
@@ -34,6 +38,7 @@ function App() {
     settings.keyBindings,
     !restartOpen && !settingsOpen,
   );
+  const mode = getGameMode(game.mode);
 
   const statusMessage = useMemo(() => gameMessage(
     game.status,
@@ -54,7 +59,7 @@ function App() {
   const confirmRestart = () => {
     pausedForRestart.current = false;
     setRestartOpen(false);
-    controls.startNewGame();
+    controls.startNewGame(restartMode);
   };
 
   const cancelRestart = useCallback(() => {
@@ -71,6 +76,7 @@ function App() {
 
   useEffect(() => {
     if (!restartOpen) return;
+    setRestartMode(game.mode);
     if (game.status === 'playing') {
       pausedForRestart.current = true;
       controls.togglePause();
@@ -85,7 +91,7 @@ function App() {
     };
     window.addEventListener('keydown', closeOnEscape);
     return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [cancelRestart, controls, game.status, restartOpen]);
+  }, [cancelRestart, controls, game.mode, game.status, restartOpen]);
 
   useEffect(() => {
     if (!settingsOpen || game.status !== 'playing') return;
@@ -105,7 +111,7 @@ function App() {
         </a>
         <div className="topbar-status" aria-live="polite">
           <span className={`status-dot status-dot--${game.status}`} />
-          {game.status === 'playing' ? 'Playing' : game.status === 'gameOver' ? 'Game over' : game.status}
+          {game.status === 'playing' ? `${mode.name} mode` : game.status === 'gameOver' ? 'Game over' : game.status}
         </div>
         <div className="topbar-actions">
           <button type="button" className="icon-action" onClick={() => setSettingsOpen(true)} aria-label="Open settings">
@@ -124,24 +130,24 @@ function App() {
       </header>
 
       <div className="game-status-line" aria-live="polite">
-        <span>Status:</span> {statusMessage}
+        <span className="mode-status">{game.status === 'idle' ? 'Select mode' : mode.name}</span><span>Status:</span> {statusMessage}
       </div>
 
       <main className="game-layout">
         <section className="panel hold-panel" aria-labelledby="hold-title">
           <div className="panel-heading">
             <span id="hold-title">Hold</span>
-            <small>{game.canHold ? 'READY' : 'USED'}</small>
+            <small>{!mode.holdEnabled ? 'LOCKED' : game.canHold ? 'READY' : 'USED'}</small>
           </div>
           <PiecePreview type={game.held} label="Held piece" />
-          <p className="panel-note">Store one piece for later.</p>
+          <p className="panel-note">{mode.holdEnabled ? 'Store one piece for later.' : 'Hold is disabled in Survival.'}</p>
         </section>
 
         <section className="stats-panel" aria-label="Game statistics">
           <div className="stat"><span>Score</span><strong>{game.score.toLocaleString()}</strong></div>
           <div className="stat"><span>Level</span><strong>{String(game.level).padStart(2, '0')}</strong></div>
           <div className="stat"><span>Lines</span><strong>{String(game.lines).padStart(2, '0')}</strong></div>
-          <div className="stat stat--record"><span>Personal best</span><strong>{highScore.toLocaleString()}</strong></div>
+          <div className="stat stat--record"><span>{mode.name} best</span><strong>{highScore.toLocaleString()}</strong></div>
         </section>
 
         <section className="board-area" aria-label="Codytris game">
@@ -198,7 +204,7 @@ function App() {
         </section>
       </main>
 
-      <TouchControls controls={controls} paused={game.status === 'paused'} haptics={settings.touchHaptics} />
+      <TouchControls controls={controls} paused={game.status === 'paused'} holdDisabled={!mode.holdEnabled} haptics={settings.touchHaptics} />
 
       <footer className="site-footer">
         <span><strong>Codytris</strong> by @{SITE_CONFIG.githubOwner}</span>
@@ -214,6 +220,7 @@ function App() {
             <span className="overlay-kicker">Restart</span>
             <h2 id="restart-title">Restart this game?</h2>
             <p>Your current score and stack will disappear. Your personal best is staying right where it is.</p>
+            <ModePicker legend="Restart in" selectedMode={restartMode} onSelect={setRestartMode} />
             <div className="dialog-actions">
               <button ref={cancelRestartButton} type="button" className="secondary-button" onClick={cancelRestart}>Keep playing</button>
               <button type="button" className="primary-button primary-button--danger" onClick={confirmRestart}>Restart</button>

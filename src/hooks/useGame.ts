@@ -14,7 +14,7 @@ import {
   togglePause,
 } from '../game/engine';
 import { readHighScore, writeHighScore } from '../game/storage';
-import type { GameState } from '../game/types';
+import type { GameModeId, GameState } from '../game/types';
 import { bindingFromKeyboardEvent, type GameAction, type KeyBindings } from '../settings/settings';
 
 const LOCK_DELAY_MS = 480;
@@ -28,7 +28,7 @@ export interface GameControls {
   rotateCounterClockwise: () => void;
   hold: () => void;
   togglePause: () => void;
-  startNewGame: () => void;
+  startNewGame: (mode?: GameModeId) => void;
 }
 
 export function useGame(onRestartRequest: () => void, keyBindings: KeyBindings, keyboardEnabled = true): {
@@ -37,7 +37,7 @@ export function useGame(onRestartRequest: () => void, keyBindings: KeyBindings, 
   controls: GameControls;
 } {
   const [game, setGame] = useState<GameState>(() => createGame(Date.now(), 'idle'));
-  const [highScore, setHighScore] = useState(readHighScore);
+  const [highScore, setHighScore] = useState(() => readHighScore('regular'));
   const gameRef = useRef(game);
   const restartRequestRef = useRef(onRestartRequest);
   const gravityElapsed = useRef(0);
@@ -65,9 +65,10 @@ export function useGame(onRestartRequest: () => void, keyBindings: KeyBindings, 
     if (commit(next)) lockElapsed.current = 0;
   }, [commit]);
 
-  const startNewGame = useCallback(() => {
+  const startNewGame = useCallback((mode: GameModeId = gameRef.current.mode) => {
     resetTimers();
-    commit(createGame(Date.now()));
+    setHighScore(readHighScore(mode));
+    commit(createGame(Date.now(), 'playing', mode));
   }, [commit, resetTimers]);
 
   const moveLeft = useCallback(() => applyMovement((state) => movePiece(state, -1)), [applyMovement]);
@@ -103,9 +104,9 @@ export function useGame(onRestartRequest: () => void, keyBindings: KeyBindings, 
   useEffect(() => {
     if (game.score > highScore) {
       setHighScore(game.score);
-      writeHighScore(game.score);
+      writeHighScore(game.score, game.mode);
     }
-  }, [game.score, highScore]);
+  }, [game.mode, game.score, highScore]);
 
   useEffect(() => {
     let frameId = 0;
@@ -120,7 +121,7 @@ export function useGame(onRestartRequest: () => void, keyBindings: KeyBindings, 
         gravityElapsed.current += delta;
         lockElapsed.current = isGrounded(current) ? lockElapsed.current + delta : 0;
 
-        const interval = gravityInterval(current.level);
+        const interval = gravityInterval(current.level, current.mode);
         if (gravityElapsed.current >= interval) {
           gravityElapsed.current %= interval;
           const stepped = stepDown(current);

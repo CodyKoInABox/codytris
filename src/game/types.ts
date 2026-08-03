@@ -8,6 +8,7 @@ export type Cell = TetrominoType | null;
 export type Board = Cell[][];
 export type GameStatus = 'idle' | 'playing' | 'paused' | 'gameOver';
 export type PauseReason = 'manual' | 'focus' | null;
+export type GameModeId = 'regular' | 'zen' | 'rush' | 'survival';
 
 export interface Coordinate {
   x: number;
@@ -30,6 +31,7 @@ export interface GameEvent {
 }
 
 export interface GameState {
+  mode: GameModeId;
   board: Board;
   active: ActivePiece | null;
   queue: TetrominoType[];

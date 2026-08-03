@@ -4,6 +4,7 @@ import {
   collides,
   createEmptyBoard,
   createGame,
+  gravityInterval,
   hardDrop,
   holdPiece,
   lockActive,
@@ -12,6 +13,7 @@ import {
   scoreForLines,
   spawnPiece,
 } from './engine';
+import { levelForLines } from './modes';
 import { shuffledBag } from './randomizer';
 import { getPieceCells, PIECE_TYPES } from './tetrominoes';
 
@@ -149,5 +151,36 @@ describe('piece lifecycle', () => {
     expect(ended.status).toBe('gameOver');
     expect(ended.active).toBeNull();
     expect(ended.lastEvent?.kind).toBe('gameOver');
+  });
+});
+
+describe('game modes', () => {
+  it('keeps Regular mode on the original progression curve', () => {
+    const game = createGame(60);
+
+    expect(game.mode).toBe('regular');
+    expect(game.level).toBe(1);
+    expect(levelForLines('regular', 9)).toBe(1);
+    expect(levelForLines('regular', 10)).toBe(2);
+  });
+
+  it('keeps Zen gravity fixed as levels increase', () => {
+    expect(gravityInterval(1, 'zen')).toBe(900);
+    expect(gravityInterval(20, 'zen')).toBe(900);
+    expect(gravityInterval(20, 'regular')).toBeLessThan(900);
+  });
+
+  it('levels Rush mode every five cleared lines', () => {
+    expect(levelForLines('rush', 4)).toBe(1);
+    expect(levelForLines('rush', 5)).toBe(2);
+    expect(levelForLines('rush', 20)).toBe(5);
+  });
+
+  it('starts Survival at level five and disables hold', () => {
+    const game = createGame(61, 'playing', 'survival');
+
+    expect(game.level).toBe(5);
+    expect(game.canHold).toBe(false);
+    expect(holdPiece(game)).toBe(game);
   });
 });

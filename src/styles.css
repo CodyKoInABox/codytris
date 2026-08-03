@@ -221,6 +221,15 @@ a:focus-visible {
   letter-spacing: 0.08em;
 }
 
+.game-status-line .mode-status {
+  margin-right: 12px;
+  padding: 4px 7px;
+  color: #d9fffa;
+  background: rgba(94, 234, 212, 0.08);
+  border: 1px solid rgba(94, 234, 212, 0.2);
+  border-radius: 99px;
+}
+
 .game-layout {
   display: grid;
   grid-template-columns: minmax(150px, 190px) minmax(280px, 410px) minmax(180px, 220px);
@@ -603,6 +612,96 @@ a:focus-visible {
   color: #c5eadf;
 }
 
+.mode-picker {
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 15px;
+  padding: 0;
+  border: 0;
+}
+
+.mode-picker legend {
+  margin-bottom: 7px;
+  padding: 0;
+  color: #7f8b98;
+  font-size: 0.54rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-card {
+  min-width: 0;
+  min-height: 51px;
+  padding: 7px 8px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #b5bec8;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.mode-card:hover,
+.mode-card--selected {
+  color: var(--ink);
+  border-color: rgba(94, 234, 212, 0.5);
+  background: rgba(94, 234, 212, 0.075);
+}
+
+.mode-card__check {
+  flex: 0 0 auto;
+  color: var(--mint);
+  font-size: 0.66rem;
+}
+
+.mode-card strong,
+.mode-card small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mode-card strong {
+  font-size: 0.64rem;
+  letter-spacing: 0.02em;
+}
+
+.mode-card small {
+  margin-top: 3px;
+  color: #717c88;
+  font-size: 0.49rem;
+}
+
+.mode-card--selected small {
+  color: #9ab7b3;
+}
+
+.game-overlay .mode-description {
+  min-height: 2.2em;
+  margin: 8px 0 0;
+  color: #83909c;
+  font-size: 0.6rem;
+  line-height: 1.4;
+}
+
+.game-overlay--start .primary-button,
+.game-overlay--over .primary-button {
+  width: 100%;
+  justify-content: center;
+}
+
 .level-banner {
   position: absolute;
   top: 44%;
@@ -758,6 +857,11 @@ kbd {
   display: none;
 }
 
+.touch-button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
 .site-footer {
   min-height: 46px;
   margin-top: auto;
@@ -805,11 +909,25 @@ kbd {
 
 .confirm-dialog {
   width: min(440px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
   padding: 28px;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
   background: #10141f;
   box-shadow: 0 28px 100px rgba(0, 0, 0, 0.55);
+}
+
+.confirm-dialog .mode-picker {
+  margin-bottom: 20px;
+}
+
+.confirm-dialog .mode-description {
+  min-height: 0;
+  margin: 8px 0 0;
+  color: #83909c;
+  font-size: 0.62rem;
+  line-height: 1.4;
 }
 
 .settings-dialog {
@@ -1211,6 +1329,30 @@ html[data-motion="off"] *::after {
     font-size: clamp(1.55rem, 8vw, 2.3rem);
   }
 
+  .game-overlay--start,
+  .game-overlay--over {
+    padding: 16px;
+  }
+
+  .game-overlay--start h2,
+  .game-overlay--over h2 {
+    margin-block: 6px 9px;
+  }
+
+  .mode-card {
+    min-height: 43px;
+    padding: 5px 6px;
+    gap: 5px;
+  }
+
+  .mode-card small {
+    font-size: 0.45rem;
+  }
+
+  .game-overlay .mode-description {
+    font-size: 0.55rem;
+  }
+
   .action-panel {
     display: none;
   }
@@ -1346,6 +1488,35 @@ html[data-motion="off"] *::after {
 
   .touch-controls {
     min-height: 90px;
+  }
+
+  .game-overlay--start,
+  .game-overlay--over {
+    padding: 12px;
+  }
+
+  .game-overlay--start h2,
+  .game-overlay--over h2 {
+    font-size: 1.3rem;
+  }
+
+  .mode-picker {
+    margin-bottom: 9px;
+  }
+
+  .mode-picker legend,
+  .game-overlay .mode-description,
+  .mode-card small {
+    display: none;
+  }
+
+  .mode-card {
+    min-height: 34px;
+  }
+
+  .game-overlay--start .primary-button,
+  .game-overlay--over .primary-button {
+    min-height: 36px;
   }
 }
 

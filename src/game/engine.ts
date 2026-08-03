@@ -1,4 +1,5 @@
 import { shuffledBag } from './randomizer';
+import { getGameMode, levelForLines } from './modes';
 import { getKickOffsets, getPieceCells } from './tetrominoes';
 import {
   BOARD_HEIGHT,
@@ -7,6 +8,7 @@ import {
   type ActivePiece,
   type Board,
   type GameEvent,
+  type GameModeId,
   type GameState,
   type PauseReason,
   type Rotation,
@@ -40,7 +42,7 @@ function refillQueue(state: GameState, minimum = PREVIEW_COUNT): GameState {
   return { ...state, queue, bag, rngSeed };
 }
 
-function takeNextPiece(state: GameState, canHold = true): GameState {
+function takeNextPiece(state: GameState, canHold = getGameMode(state.mode).holdEnabled): GameState {
   const ready = refillQueue(state, PREVIEW_COUNT + 1);
   const active = spawnPiece(ready.queue[0]);
   return refillQueue({
@@ -51,18 +53,23 @@ function takeNextPiece(state: GameState, canHold = true): GameState {
   });
 }
 
-export function createGame(seed = Date.now(), status: GameState['status'] = 'playing'): GameState {
+export function createGame(
+  seed = Date.now(),
+  status: GameState['status'] = 'playing',
+  mode: GameModeId = 'regular',
+): GameState {
   const normalizedSeed = (seed >>> 0) || 0x6d2b79f5;
   const base: GameState = {
+    mode,
     board: createEmptyBoard(),
     active: null,
     queue: [],
     bag: [],
     held: null,
-    canHold: true,
+    canHold: getGameMode(mode).holdEnabled,
     score: 0,
     lines: 0,
-    level: 1,
+    level: levelForLines(mode, 0),
     status,
     pauseReason: null,
     rngSeed: normalizedSeed,
@@ -180,7 +187,7 @@ export function lockActive(
 
   const cleared = clearCompletedLines(board);
   const lines = state.lines + cleared.rows.length;
-  const level = Math.floor(lines / 10) + 1;
+  const level = levelForLines(state.mode, lines);
   const levelUp = level > state.level;
   let next = takeNextPiece({
     ...state,
@@ -216,7 +223,7 @@ export function hardDrop(state: GameState): GameState {
 }
 
 export function holdPiece(state: GameState): GameState {
-  if (state.status !== 'playing' || !state.active || !state.canHold) return state;
+  if (!getGameMode(state.mode).holdEnabled || state.status !== 'playing' || !state.active || !state.canHold) return state;
   const outgoing = state.active.type;
   let next: GameState;
 
@@ -255,6 +262,8 @@ export function togglePause(state: GameState): GameState {
   return state.status === 'paused' ? resumeGame(state) : pauseGame(state);
 }
 
-export function gravityInterval(level: number): number {
+export function gravityInterval(level: number, mode: GameModeId = 'regular'): number {
+  const fixedGravityMs = getGameMode(mode).fixedGravityMs;
+  if (fixedGravityMs !== null) return fixedGravityMs;
   return Math.max(75, Math.round(900 * Math.pow(0.82, level - 1)));
 }
