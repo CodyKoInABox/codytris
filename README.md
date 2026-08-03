@@ -10,7 +10,7 @@ The application is fully static, has no backend, and is prepared for deployment 
 - SRS-style clockwise and counter-clockwise rotation with wall kicks
 - Responsive movement, soft drop, hard drop, ghost piece, and hold queue
 - Classic line scoring, progressive levels, and increasing gravity speed
-- Four selectable modes with separate personal bests
+- Six selectable modes with separate personal bests
 - A short lock delay for precise floor movement
 - Pause/resume, guarded restart, game-over handling, and automatic focus-loss pause
 - Persistent local high score
@@ -102,6 +102,8 @@ Restarting an active game always requires confirmation. The game also pauses aut
 | Zen | Gravity stays at the starting speed, even as levels and scoring progress. |
 | Rush | Gravity speeds up every 5 cleared lines for a quicker difficulty curve. |
 | Survival | Starts at level 5 and disables hold. |
+| Fog | Hides the ghost piece and all next-piece previews. |
+| Overdrive | Starts at level 3 and speeds up every 3 cleared lines. |
 
 Choose a mode before starting, after game over, or from the restart confirmation. Each mode keeps its own local personal best; an existing pre-mode high score is retained as the Regular record.
 

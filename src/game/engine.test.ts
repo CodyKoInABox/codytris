@@ -13,7 +13,7 @@ import {
   scoreForLines,
   spawnPiece,
 } from './engine';
-import { levelForLines } from './modes';
+import { getGameMode, levelForLines } from './modes';
 import { shuffledBag } from './randomizer';
 import { getPieceCells, PIECE_TYPES } from './tetrominoes';
 
@@ -182,5 +182,22 @@ describe('game modes', () => {
     expect(game.level).toBe(5);
     expect(game.canHold).toBe(false);
     expect(holdPiece(game)).toBe(game);
+  });
+
+  it('removes landing and queue assists in Fog mode', () => {
+    const mode = getGameMode('fog');
+
+    expect(mode.ghostEnabled).toBe(false);
+    expect(mode.previewCount).toBe(0);
+    expect(mode.holdEnabled).toBe(true);
+  });
+
+  it('starts Overdrive at level three and advances every three lines', () => {
+    const game = createGame(62, 'playing', 'overdrive');
+
+    expect(game.level).toBe(3);
+    expect(levelForLines('overdrive', 2)).toBe(3);
+    expect(levelForLines('overdrive', 3)).toBe(4);
+    expect(levelForLines('overdrive', 12)).toBe(7);
   });
 });

@@ -8,7 +8,7 @@ export type Cell = TetrominoType | null;
 export type Board = Cell[][];
 export type GameStatus = 'idle' | 'playing' | 'paused' | 'gameOver';
 export type PauseReason = 'manual' | 'focus' | null;
-export type GameModeId = 'regular' | 'zen' | 'rush' | 'survival';
+export type GameModeId = 'regular' | 'zen' | 'rush' | 'survival' | 'fog' | 'overdrive';
 
 export interface Coordinate {
   x: number;

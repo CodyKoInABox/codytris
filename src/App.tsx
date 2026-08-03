@@ -152,7 +152,7 @@ function App() {
 
         <section className="board-area" aria-label="Codytris game">
           <div className="board-stage">
-            <GameBoard game={game} controls={controls} showGhost={settings.showGhost} />
+            <GameBoard game={game} controls={controls} showGhost={settings.showGhost && mode.ghostEnabled} />
             <GameOverlay game={game} highScore={highScore} onStart={controls.startNewGame} onResume={controls.togglePause} />
             {game.lastEvent?.levelUp && (
               <div className="level-banner" key={game.lastEvent.id} aria-live="polite">Level {game.level}</div>
@@ -164,10 +164,16 @@ function App() {
         <section className="panel next-panel" aria-labelledby="next-title">
           <div className="panel-heading">
             <span id="next-title">Up next</span>
-            <small>PREVIEW</small>
+            <small>{mode.previewCount > 0 ? 'PREVIEW' : 'HIDDEN'}</small>
           </div>
           <div className="next-list">
-            {game.queue.slice(0, 3).map((type, index) => (
+            {mode.previewCount === 0 && (
+              <div className="next-hidden" aria-label="Next pieces are hidden in Fog mode">
+                <span aria-hidden="true">?</span>
+                <small>No signal</small>
+              </div>
+            )}
+            {game.queue.slice(0, mode.previewCount).map((type, index) => (
               <div className="next-item" key={`${type}-${index}`}>
                 <span className="next-index">{index + 1}</span>
                 <PiecePreview type={type} label={`Next piece ${index + 1}`} compact={index > 0} />

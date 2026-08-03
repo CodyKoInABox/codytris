@@ -9,6 +9,8 @@ export interface GameModeDefinition {
   linesPerLevel: number;
   fixedGravityMs: number | null;
   holdEnabled: boolean;
+  ghostEnabled: boolean;
+  previewCount: number;
 }
 
 export const GAME_MODES: readonly GameModeDefinition[] = [
@@ -21,6 +23,8 @@ export const GAME_MODES: readonly GameModeDefinition[] = [
     linesPerLevel: 10,
     fixedGravityMs: null,
     holdEnabled: true,
+    ghostEnabled: true,
+    previewCount: 3,
   },
   {
     id: 'zen',
@@ -31,6 +35,8 @@ export const GAME_MODES: readonly GameModeDefinition[] = [
     linesPerLevel: 10,
     fixedGravityMs: 900,
     holdEnabled: true,
+    ghostEnabled: true,
+    previewCount: 3,
   },
   {
     id: 'rush',
@@ -41,6 +47,8 @@ export const GAME_MODES: readonly GameModeDefinition[] = [
     linesPerLevel: 5,
     fixedGravityMs: null,
     holdEnabled: true,
+    ghostEnabled: true,
+    previewCount: 3,
   },
   {
     id: 'survival',
@@ -51,6 +59,32 @@ export const GAME_MODES: readonly GameModeDefinition[] = [
     linesPerLevel: 10,
     fixedGravityMs: null,
     holdEnabled: false,
+    ghostEnabled: true,
+    previewCount: 3,
+  },
+  {
+    id: 'fog',
+    name: 'Fog',
+    shortDescription: 'No assists',
+    description: 'No ghost piece or next previews. The board is all you get.',
+    startingLevel: 1,
+    linesPerLevel: 10,
+    fixedGravityMs: null,
+    holdEnabled: true,
+    ghostEnabled: false,
+    previewCount: 0,
+  },
+  {
+    id: 'overdrive',
+    name: 'Overdrive',
+    shortDescription: 'Rapid ascent',
+    description: 'Start at level 3 and speed up every 3 cleared lines.',
+    startingLevel: 3,
+    linesPerLevel: 3,
+    fixedGravityMs: null,
+    holdEnabled: true,
+    ghostEnabled: true,
+    previewCount: 3,
   },
 ] as const;
 
