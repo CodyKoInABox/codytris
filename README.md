@@ -10,7 +10,7 @@ The application is fully static, has no backend, and is prepared for deployment 
 - SRS-style clockwise and counter-clockwise rotation with wall kicks
 - Responsive movement, soft drop, hard drop, ghost piece, and hold queue
 - Classic line scoring, progressive levels, and increasing gravity speed
-- Six selectable modes with separate personal bests
+- Ten selectable modes with separate personal bests
 - A short lock delay for precise floor movement
 - Pause/resume, guarded restart, game-over handling, and automatic focus-loss pause
 - Persistent local high score
@@ -104,6 +104,10 @@ Restarting an active game always requires confirmation. The game also pauses aut
 | Survival | Starts at level 5 and disables hold. |
 | Fog | Hides the ghost piece and all next-piece previews. |
 | Overdrive | Starts at level 3 and speeds up every 3 cleared lines. |
+| Turbo | Starts at level 7 with gravity fixed at a relentless 275 ms interval. |
+| Draft | Shows only one upcoming piece and disables hold. |
+| Contract | Targets 1, 2, 3, then 4 lines at once; matching clears score triple. |
+| Zero-G | Disables automatic gravity so every descent is player-controlled. |
 
 Choose a mode before starting, after game over, or from the restart confirmation. Each mode keeps its own local personal best; an existing pre-mode high score is retained as the Regular record.
 

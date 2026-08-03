@@ -200,4 +200,53 @@ describe('game modes', () => {
     expect(levelForLines('overdrive', 3)).toBe(4);
     expect(levelForLines('overdrive', 12)).toBe(7);
   });
+
+  it('locks Turbo to a fast level-seven gravity pace', () => {
+    const game = createGame(63, 'playing', 'turbo');
+
+    expect(game.level).toBe(7);
+    expect(gravityInterval(7, 'turbo')).toBe(275);
+    expect(gravityInterval(20, 'turbo')).toBe(275);
+  });
+
+  it('limits Draft to one preview and disables hold', () => {
+    const mode = getGameMode('draft');
+    const game = createGame(64, 'playing', 'draft');
+
+    expect(mode.previewCount).toBe(1);
+    expect(game.canHold).toBe(false);
+    expect(holdPiece(game)).toBe(game);
+  });
+
+  it('scores only matching line counts in Contract mode', () => {
+    const board = createEmptyBoard();
+    board[19] = Array.from({ length: 10 }, (_, index) => index >= 3 && index <= 6 ? null : 'J');
+    const active = { type: 'I' as const, rotation: 0 as const, x: 3, y: 18 };
+    const hit = lockActive({ ...createGame(65, 'playing', 'contract'), board, active });
+
+    expect(hit.lines).toBe(1);
+    expect(hit.score).toBe(300);
+    expect(hit.lineTarget).toBe(2);
+    expect(hit.lastEvent?.targetMet).toBe(true);
+
+    const miss = lockActive({
+      ...createGame(66, 'playing', 'contract'),
+      board,
+      active,
+      lineTarget: 2,
+    });
+    expect(miss.lines).toBe(1);
+    expect(miss.score).toBe(0);
+    expect(miss.lineTarget).toBe(2);
+    expect(miss.lastEvent?.targetMet).toBe(false);
+  });
+
+  it('disables automatic gravity in Zero-G mode', () => {
+    const game = createGame(67, 'playing', 'zeroG');
+
+    expect(game.level).toBe(1);
+    expect(getGameMode('zeroG').gravityEnabled).toBe(false);
+    expect(gravityInterval(1, 'zeroG')).toBe(Number.POSITIVE_INFINITY);
+    expect(gravityInterval(20, 'zeroG')).toBe(Number.POSITIVE_INFINITY);
+  });
 });

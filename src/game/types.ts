@@ -8,7 +8,8 @@ export type Cell = TetrominoType | null;
 export type Board = Cell[][];
 export type GameStatus = 'idle' | 'playing' | 'paused' | 'gameOver';
 export type PauseReason = 'manual' | 'focus' | null;
-export type GameModeId = 'regular' | 'zen' | 'rush' | 'survival' | 'fog' | 'overdrive';
+export type GameModeId = 'regular' | 'zen' | 'rush' | 'survival' | 'fog' | 'overdrive' | 'turbo' | 'draft' | 'contract' | 'zeroG';
+export type LineTarget = 1 | 2 | 3 | 4;
 
 export interface Coordinate {
   x: number;
@@ -28,6 +29,7 @@ export interface GameEvent {
   clearedRows: number[];
   dropDistance: number;
   levelUp: boolean;
+  targetMet: boolean;
 }
 
 export interface GameState {
@@ -41,6 +43,7 @@ export interface GameState {
   score: number;
   lines: number;
   level: number;
+  lineTarget: LineTarget;
   status: GameStatus;
   pauseReason: PauseReason;
   rngSeed: number;

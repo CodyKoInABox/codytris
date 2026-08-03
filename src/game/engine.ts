@@ -10,6 +10,7 @@ import {
   type GameEvent,
   type GameModeId,
   type GameState,
+  type LineTarget,
   type PauseReason,
   type Rotation,
   type TetrominoType,
@@ -70,6 +71,7 @@ export function createGame(
     score: 0,
     lines: 0,
     level: levelForLines(mode, 0),
+    lineTarget: 1,
     status,
     pauseReason: null,
     rngSeed: normalizedSeed,
@@ -159,6 +161,7 @@ function eventFor(
   dropDistance: number,
   levelUp: boolean,
   gameOver: boolean,
+  targetMet = false,
 ): GameEvent {
   return {
     id: state.eventId + 1,
@@ -166,6 +169,7 @@ function eventFor(
     clearedRows,
     dropDistance,
     levelUp,
+    targetMet,
   };
 }
 
@@ -189,18 +193,25 @@ export function lockActive(
   const lines = state.lines + cleared.rows.length;
   const level = levelForLines(state.mode, lines);
   const levelUp = level > state.level;
+  const mode = getGameMode(state.mode);
+  const targetMet = mode.scoringRule === 'contract' && cleared.rows.length === state.lineTarget;
+  const lineScore = mode.scoringRule === 'contract'
+    ? targetMet ? scoreForLines(cleared.rows.length, state.level) * 3 : 0
+    : scoreForLines(cleared.rows.length, state.level);
+  const lineTarget = targetMet ? ((state.lineTarget % 4) + 1) as LineTarget : state.lineTarget;
   let next = takeNextPiece({
     ...state,
     board: cleared.board,
     active: null,
-    score: state.score + scoreForLines(cleared.rows.length, state.level),
+    score: state.score + lineScore,
     lines,
     level,
+    lineTarget,
     canHold: true,
   });
 
   const gameOver = next.active ? collides(next.board, next.active) : true;
-  const lastEvent = eventFor(state, cause, cleared.rows, dropDistance, levelUp, gameOver);
+  const lastEvent = eventFor(state, cause, cleared.rows, dropDistance, levelUp, gameOver, targetMet);
   next = {
     ...next,
     active: gameOver ? null : next.active,
@@ -240,6 +251,7 @@ export function holdPiece(state: GameState): GameState {
     clearedRows: [],
     dropDistance: 0,
     levelUp: false,
+    targetMet: false,
   };
   return {
     ...next,
@@ -263,7 +275,9 @@ export function togglePause(state: GameState): GameState {
 }
 
 export function gravityInterval(level: number, mode: GameModeId = 'regular'): number {
-  const fixedGravityMs = getGameMode(mode).fixedGravityMs;
+  const modeDefinition = getGameMode(mode);
+  if (modeDefinition.gravityEnabled === false) return Number.POSITIVE_INFINITY;
+  const fixedGravityMs = modeDefinition.fixedGravityMs;
   if (fixedGravityMs !== null) return fixedGravityMs;
   return Math.max(75, Math.round(900 * Math.pow(0.82, level - 1)));
 }

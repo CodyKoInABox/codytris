@@ -230,6 +230,15 @@ a:focus-visible {
   border-radius: 99px;
 }
 
+.game-status-line .contract-status {
+  margin-right: 12px;
+  padding: 4px 7px;
+  color: #ffe3a3;
+  background: rgba(255, 196, 91, 0.08);
+  border: 1px solid rgba(255, 196, 91, 0.24);
+  border-radius: 99px;
+}
+
 .game-layout {
   display: grid;
   grid-template-columns: minmax(190px, 240px) minmax(320px, 520px) minmax(220px, 270px);
@@ -1366,6 +1375,8 @@ html[data-motion="off"] *::after {
   .game-overlay--start,
   .game-overlay--over {
     padding: 16px;
+    justify-content: flex-start;
+    overflow-y: auto;
   }
 
   .game-overlay--start h2,

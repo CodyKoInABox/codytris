@@ -118,11 +118,11 @@ export function useGame(onRestartRequest: () => void, keyBindings: KeyBindings, 
       let current = gameRef.current;
 
       if (current.status === 'playing' && current.active) {
-        gravityElapsed.current += delta;
         lockElapsed.current = isGrounded(current) ? lockElapsed.current + delta : 0;
 
         const interval = gravityInterval(current.level, current.mode);
-        if (gravityElapsed.current >= interval) {
+        if (Number.isFinite(interval)) gravityElapsed.current += delta;
+        if (Number.isFinite(interval) && gravityElapsed.current >= interval) {
           gravityElapsed.current %= interval;
           const stepped = stepDown(current);
           if (stepped !== current) {

@@ -12,11 +12,23 @@ import { useGame } from './hooks/useGame';
 import { useSettings } from './hooks/useSettings';
 import { formatBinding, KEY_BINDING_DEFINITIONS } from './settings/settings';
 
-function gameMessage(status: string, eventKind?: string, cleared = 0): string {
+function gameMessage(
+  status: string,
+  eventKind?: string,
+  cleared = 0,
+  contractMode = false,
+  targetMet = false,
+  lineTarget = 1,
+): string {
   if (status === 'idle') return 'Ready to play.';
   if (status === 'paused') return 'Game paused.';
   if (status === 'gameOver') return 'Game over.';
   if (eventKind === 'lineClear') {
+    if (contractMode) {
+      return targetMet
+        ? `Contract complete. Next target: ${lineTarget} line${lineTarget === 1 ? '' : 's'}.`
+        : `${cleared} line${cleared === 1 ? '' : 's'} cleared. Target remains ${lineTarget}.`;
+    }
     return `${cleared} line${cleared === 1 ? '' : 's'} cleared.`;
   }
   if (eventKind === 'hardDrop') return 'Hard drop.';
@@ -44,7 +56,10 @@ function App() {
     game.status,
     game.lastEvent?.kind,
     game.lastEvent?.clearedRows.length,
-  ), [game.lastEvent, game.status]);
+    game.mode === 'contract',
+    game.lastEvent?.targetMet,
+    game.lineTarget,
+  ), [game.lastEvent, game.lineTarget, game.mode, game.status]);
 
   useEffect(() => {
     document.documentElement.dataset.motion = settings.motionEffects ? 'on' : 'off';
@@ -130,7 +145,9 @@ function App() {
       </header>
 
       <div className="game-status-line" aria-live="polite">
-        <span className="mode-status">{game.status === 'idle' ? 'Select mode' : mode.name}</span><span>Status:</span> {statusMessage}
+        <span className="mode-status">{game.status === 'idle' ? 'Select mode' : mode.name}</span>
+        {game.mode === 'contract' && game.status !== 'idle' && <span className="contract-status">Target {game.lineTarget}</span>}
+        <span>Status:</span> {statusMessage}
       </div>
 
       <main className="game-layout">
@@ -140,12 +157,15 @@ function App() {
             <small>{!mode.holdEnabled ? 'LOCKED' : game.canHold ? 'READY' : 'USED'}</small>
           </div>
           <PiecePreview type={game.held} label="Held piece" />
-          <p className="panel-note">{mode.holdEnabled ? 'Store one piece for later.' : 'Hold is disabled in Survival.'}</p>
+          <p className="panel-note">{mode.holdEnabled ? 'Store one piece for later.' : `Hold is disabled in ${mode.name}.`}</p>
         </section>
 
         <section className="stats-panel" aria-label="Game statistics">
           <div className="stat"><span>Score</span><strong>{game.score.toLocaleString()}</strong></div>
-          <div className="stat"><span>Level</span><strong>{String(game.level).padStart(2, '0')}</strong></div>
+          <div className="stat">
+            <span>{game.mode === 'contract' ? 'Level / Target' : 'Level'}</span>
+            <strong>{String(game.level).padStart(2, '0')}{game.mode === 'contract' && ` / ${game.lineTarget}`}</strong>
+          </div>
           <div className="stat"><span>Lines</span><strong>{String(game.lines).padStart(2, '0')}</strong></div>
           <div className="stat stat--record"><span>{mode.name} best</span><strong>{highScore.toLocaleString()}</strong></div>
         </section>
