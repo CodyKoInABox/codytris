@@ -68,7 +68,7 @@ a:focus-visible {
 }
 
 .app-shell {
-  width: min(1180px, calc(100% - 32px));
+  width: min(1320px, calc(100% - 48px));
   min-height: 100dvh;
   margin: 0 auto;
   padding: max(18px, env(safe-area-inset-top)) 0 max(18px, env(safe-area-inset-bottom));
@@ -77,11 +77,11 @@ a:focus-visible {
 }
 
 .topbar {
-  min-height: 58px;
+  min-height: 64px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  padding-bottom: 15px;
+  padding-bottom: 17px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -89,14 +89,14 @@ a:focus-visible {
   width: max-content;
   display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: 13px;
   color: var(--ink);
   text-decoration: none;
 }
 
 .brand-mark {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 4px;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -120,7 +120,7 @@ a:focus-visible {
 
 .brand strong {
   display: block;
-  font-size: 0.98rem;
+  font-size: 1.08rem;
   font-weight: 800;
   line-height: 1;
   letter-spacing: 0.16em;
@@ -132,7 +132,7 @@ a:focus-visible {
   margin-top: 5px;
   color: #b7a3b2;
   font-family: inherit;
-  font-size: 0.57rem;
+  font-size: 0.63rem;
   letter-spacing: 0.12em;
 }
 
@@ -143,7 +143,7 @@ a:focus-visible {
   color: #9aa5b0;
   font-family: inherit;
   font-weight: 700;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -168,8 +168,8 @@ a:focus-visible {
 
 .icon-action {
   justify-self: end;
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   color: var(--ink);
   border: 1px solid var(--line-strong);
   border-radius: 8px;
@@ -203,12 +203,12 @@ a:focus-visible {
 }
 
 .game-status-line {
-  min-height: 42px;
+  min-height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #929ba7;
-  font-size: 0.72rem;
+  font-size: 0.79rem;
   letter-spacing: 0.035em;
 }
 
@@ -217,7 +217,7 @@ a:focus-visible {
   color: var(--mint);
   font-family: inherit;
   font-weight: 800;
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   letter-spacing: 0.08em;
 }
 
@@ -232,7 +232,7 @@ a:focus-visible {
 
 .game-layout {
   display: grid;
-  grid-template-columns: minmax(150px, 190px) minmax(280px, 410px) minmax(180px, 220px);
+  grid-template-columns: minmax(190px, 240px) minmax(320px, 520px) minmax(220px, 270px);
   grid-template-areas:
     "hold board next"
     "stats board actions"
@@ -240,7 +240,7 @@ a:focus-visible {
   grid-template-rows: auto auto 1fr;
   justify-content: center;
   align-items: start;
-  gap: 14px 18px;
+  gap: 18px 24px;
 }
 
 .panel,
@@ -253,16 +253,16 @@ a:focus-visible {
 }
 
 .panel {
-  padding: 14px;
+  padding: 17px;
 }
 
 .panel-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 11px;
+  margin-bottom: 13px;
   color: #d7dddf;
-  font-size: 0.67rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -271,7 +271,7 @@ a:focus-visible {
 .panel-heading small {
   color: #68727f;
   font-family: inherit;
-  font-size: 0.52rem;
+  font-size: 0.58rem;
   font-weight: 500;
 }
 
@@ -280,14 +280,14 @@ a:focus-visible {
 }
 
 .panel-note {
-  margin: 9px 0 0;
+  margin: 11px 0 0;
   color: #67717e;
-  font-size: 0.64rem;
+  font-size: 0.72rem;
   line-height: 1.5;
 }
 
 .piece-preview {
-  min-height: 82px;
+  min-height: 96px;
   display: grid;
   place-items: center;
   background: rgba(3, 5, 10, 0.38);
@@ -296,8 +296,8 @@ a:focus-visible {
 }
 
 .mini-grid {
-  width: 76px;
-  height: 57px;
+  width: 86px;
+  height: 65px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(3, 1fr);
@@ -318,19 +318,19 @@ a:focus-visible {
   grid-area: stats;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  gap: 10px;
 }
 
 .stat {
   min-width: 0;
-  padding: 11px;
+  padding: 14px;
 }
 
 .stat span {
   display: block;
-  margin-bottom: 7px;
+  margin-bottom: 8px;
   color: #6f7986;
-  font-size: 0.53rem;
+  font-size: 0.61rem;
   letter-spacing: 0.11em;
   text-transform: uppercase;
 }
@@ -341,7 +341,7 @@ a:focus-visible {
   color: #eaf0ef;
   font-family: inherit;
   font-variant-numeric: tabular-nums;
-  font-size: clamp(0.83rem, 1.5vw, 1rem);
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
   font-weight: 600;
   letter-spacing: -0.04em;
   text-overflow: ellipsis;
@@ -358,8 +358,8 @@ a:focus-visible {
 
 .board-area {
   grid-area: board;
-  width: min(100%, calc((100dvh - 202px) / 2));
-  min-width: 270px;
+  width: min(100%, calc((100dvh - 168px) / 2));
+  min-width: 320px;
   justify-self: center;
 }
 
@@ -372,7 +372,7 @@ a:focus-visible {
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 2;
-  padding: 9px;
+  padding: 10px;
   border: 1px solid rgba(193, 225, 215, 0.28);
   border-radius: 12px;
   background: #0b0e17;
@@ -480,17 +480,17 @@ a:focus-visible {
 .board-caption {
   display: flex;
   justify-content: space-between;
-  padding: 8px 3px 0;
+  padding: 10px 3px 0;
   color: #505966;
   font-family: inherit;
   font-weight: 700;
-  font-size: 0.5rem;
+  font-size: 0.57rem;
   letter-spacing: 0.08em;
 }
 
 .game-overlay {
   position: absolute;
-  inset: 9px;
+  inset: 10px;
   z-index: 4;
   padding: clamp(22px, 9%, 40px);
   display: flex;
@@ -543,7 +543,7 @@ a:focus-visible {
 
 .primary-button,
 .secondary-button {
-  min-height: 42px;
+  min-height: 46px;
   border: 1px solid transparent;
   border-radius: 7px;
   cursor: pointer;
@@ -559,7 +559,7 @@ a:focus-visible {
   gap: 20px;
   color: #07110e;
   background: var(--mint);
-  font-size: 0.7rem;
+  font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -624,7 +624,7 @@ a:focus-visible {
   margin-bottom: 7px;
   padding: 0;
   color: #7f8b98;
-  font-size: 0.54rem;
+  font-size: 0.61rem;
   font-weight: 800;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -638,8 +638,8 @@ a:focus-visible {
 
 .mode-card {
   min-width: 0;
-  min-height: 51px;
-  padding: 7px 8px;
+  min-height: 58px;
+  padding: 9px 10px;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -674,14 +674,14 @@ a:focus-visible {
 }
 
 .mode-card strong {
-  font-size: 0.64rem;
+  font-size: 0.71rem;
   letter-spacing: 0.02em;
 }
 
 .mode-card small {
   margin-top: 3px;
   color: #717c88;
-  font-size: 0.49rem;
+  font-size: 0.54rem;
 }
 
 .mode-card--selected small {
@@ -692,7 +692,7 @@ a:focus-visible {
   min-height: 2.2em;
   margin: 8px 0 0;
   color: #83909c;
-  font-size: 0.6rem;
+  font-size: 0.66rem;
   line-height: 1.4;
 }
 
@@ -726,7 +726,7 @@ a:focus-visible {
 
 .next-list {
   display: grid;
-  gap: 7px;
+  gap: 9px;
 }
 
 .next-item {
@@ -741,35 +741,35 @@ a:focus-visible {
   color: #46505c;
   font-family: inherit;
   font-weight: 800;
-  font-size: 0.5rem;
+  font-size: 0.56rem;
 }
 
 .next-item:not(:first-child) .piece-preview {
-  min-height: 62px;
+  min-height: 72px;
 }
 
 .next-item:not(:first-child) .mini-grid {
-  width: 60px;
-  height: 45px;
+  width: 68px;
+  height: 51px;
 }
 
 .action-panel {
   grid-area: actions;
-  padding: 8px;
+  padding: 10px;
   display: grid;
-  gap: 7px;
+  gap: 9px;
 }
 
 .secondary-button {
   width: 100%;
-  padding: 0 11px;
+  padding: 0 13px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   color: #b9c0c6;
   background: rgba(255, 255, 255, 0.025);
   border-color: var(--line);
-  font-size: 0.64rem;
+  font-size: 0.72rem;
   letter-spacing: 0.04em;
 }
 
@@ -791,7 +791,7 @@ a:focus-visible {
 
 kbd {
   min-width: 20px;
-  padding: 3px 5px;
+  padding: 4px 6px;
   display: inline-block;
   color: #929ca7;
   background: #080b13;
@@ -799,14 +799,14 @@ kbd {
   border-bottom-color: rgba(255, 255, 255, 0.2);
   border-radius: 2px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.5rem;
+  font-size: 0.56rem;
   line-height: 1;
   text-align: center;
 }
 
 .keyboard-panel {
   grid-area: keyboard;
-  padding-bottom: 10px;
+  padding-bottom: 13px;
 }
 
 .key-list {
@@ -814,7 +814,7 @@ kbd {
 }
 
 .key-list > div {
-  min-height: 26px;
+  min-height: 31px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -830,18 +830,18 @@ kbd {
 .key-list dd {
   margin: 0;
   color: #747e89;
-  font-size: 0.56rem;
+  font-size: 0.63rem;
   text-align: right;
 }
 
 .panel-settings-link {
   width: 100%;
-  margin-top: 9px;
-  padding: 8px 9px;
+  margin-top: 11px;
+  padding: 10px;
   color: var(--mint-bright);
   background: rgba(94, 234, 212, 0.07);
   border: 1px solid rgba(94, 234, 212, 0.22);
-  font-size: 0.56rem;
+  font-size: 0.63rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -863,14 +863,14 @@ kbd {
 }
 
 .site-footer {
-  min-height: 46px;
+  min-height: 52px;
   margin-top: auto;
-  padding-top: 18px;
+  padding-top: 20px;
   display: flex;
   justify-content: space-between;
   gap: 20px;
   color: #525c68;
-  font-size: 0.58rem;
+  font-size: 0.65rem;
   letter-spacing: 0.035em;
 }
 
@@ -1210,11 +1210,11 @@ html[data-motion="off"] *::after {
 
 @media (max-width: 900px) {
   .game-layout {
-    grid-template-columns: minmax(125px, 165px) minmax(270px, 370px) minmax(150px, 180px);
-    gap: 12px;
+    grid-template-columns: minmax(150px, 185px) minmax(285px, 400px) minmax(170px, 205px);
+    gap: 14px;
   }
 
-  .panel { padding: 11px; }
+  .panel { padding: 13px; }
   .keyboard-panel { display: none; }
   .game-layout { grid-template-areas: "hold board next" "stats board actions" "stats board actions"; }
 }
@@ -1317,8 +1317,8 @@ html[data-motion="off"] *::after {
   }
 
   .board-area {
-    width: min(calc(100vw - 24px), calc((100dvh - 398px) / 2));
-    min-width: 220px;
+    width: min(calc(100vw - 24px), calc((100dvh - 350px) / 2));
+    min-width: 230px;
   }
 
   .board-frame { padding: 6px; }
@@ -1448,7 +1448,7 @@ html[data-motion="off"] *::after {
   .stats-panel { gap: 3px; }
   .stat { padding-inline: 5px; }
   .stat strong { font-size: 0.69rem; }
-  .board-area { min-width: 205px; }
+  .board-area { min-width: 220px; }
 }
 
 @media (max-height: 720px) and (orientation: portrait) and (max-width: 720px) {
@@ -1478,7 +1478,7 @@ html[data-motion="off"] *::after {
   }
 
   .board-area {
-    width: min(calc(100vw - 24px), calc((100dvh - 299px) / 2));
+    width: min(calc(100vw - 24px), calc((100dvh - 270px) / 2));
     min-width: 180px;
   }
 
@@ -1522,7 +1522,7 @@ html[data-motion="off"] *::after {
 
 @media (pointer: coarse) and (min-width: 721px) and (max-width: 950px) and (orientation: portrait) {
   .keyboard-panel { display: none; }
-  .board-area { width: min(100%, calc((100dvh - 298px) / 2)); }
+  .board-area { width: min(100%, calc((100dvh - 260px) / 2)); }
   .touch-controls {
     width: min(430px, 100%);
     min-height: 86px;
